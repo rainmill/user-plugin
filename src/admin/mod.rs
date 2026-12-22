@@ -1,5 +1,5 @@
-//! The plugin's admin surface. The screens are data: `admin/users.yaml`,
-//! `admin/groups.yaml` and `admin/settings.yaml` beside the crate, read at
+//! The plugin's admin surface. The screens are data: `users.yaml`,
+//! `groups.yaml` and `settings/settings.yaml` under `descriptors/`, read at
 //! compile time and rendered by the framework's generic handlers. Rust holds
 //! what is behaviour: the permissions, the section, the group picker and the
 //! user form's write handler.
@@ -11,7 +11,7 @@ use std::sync::Arc;
 use laterite_admin::nav::NavItem;
 use laterite_admin::picker::{PickerSourceReg, TableSource};
 use laterite_admin::settings::SettingsItem;
-use laterite_admin::{Permission, Resource, ROLE_ADMIN};
+use laterite_admin::{Permission, ROLE_ADMIN};
 use laterite_core::t;
 
 pub(crate) use persist::persister;
@@ -47,19 +47,9 @@ pub(crate) fn nav_section() -> NavItem {
     NavItem::section(SECTION, t!("Users")).icon("users")
 }
 
-/// The Users screen, from `admin/users.yaml`.
-pub(crate) fn users_resource() -> Resource {
-    laterite_admin::resource!("admin/users.yaml")
-}
-
-/// The Groups screen, from `admin/groups.yaml`.
-pub(crate) fn groups_resource() -> Resource {
-    laterite_admin::resource!("admin/groups.yaml")
-}
-
-/// Settings > Users, from `admin/settings.yaml`.
+/// Settings > Users, from `descriptors/settings/settings.yaml`.
 pub(crate) fn settings_item() -> SettingsItem {
-    laterite_admin::settings!("admin/settings.yaml")
+    laterite_admin::settings!("descriptors/settings/settings.yaml")
 }
 
 pub(crate) fn group_picker() -> PickerSourceReg {
@@ -74,7 +64,7 @@ pub(crate) fn group_picker() -> PickerSourceReg {
 mod tests {
     #[test]
     fn the_files_read_and_name_what_the_rust_side_registers() {
-        let users = super::users_resource();
+        let users = laterite_admin::resource!("descriptors/users.yaml");
         assert_eq!(users.base_path, "/users");
         assert_eq!(
             users.form.as_ref().and_then(|f| f.persist.as_deref()),
@@ -85,7 +75,7 @@ mod tests {
             users.relations[0].pivot.as_ref().map(|p| p.source.as_str()),
             Some(super::GROUP_KEY)
         );
-        let groups = super::groups_resource();
+        let groups = laterite_admin::resource!("descriptors/groups.yaml");
         assert_eq!(groups.base_path, "/user-groups");
         let settings = super::settings_item();
         assert_eq!(settings.code, crate::settings::CODE);

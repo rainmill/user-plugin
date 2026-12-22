@@ -51,10 +51,19 @@ pub fn module() -> Box<dyn Module> {
 /// The Rainmill User plugin.
 pub struct UserModule;
 
+/// What `plugin.yaml` declares: the id, the name and what the plugin needs.
+fn manifest() -> &'static laterite_core::manifest::Manifest {
+    laterite_core::manifest!()
+}
+
 #[laterite_core::strata::async_trait]
 impl Module for UserModule {
     fn id(&self) -> ModuleId {
-        ModuleId::new(migrations::MODULE_ID)
+        manifest().id()
+    }
+
+    fn manifest(&self) -> Option<&'static laterite_core::manifest::Manifest> {
+        Some(manifest())
     }
 
     fn migrations(&self) -> MigrationSet {
@@ -67,17 +76,21 @@ impl Module for UserModule {
             registry.add_permission(permission);
         }
         registry.add_nav(admin::nav_section());
-        registry.add_resource(admin::users_resource());
-        registry.add_resource(admin::groups_resource());
         registry.add_picker_source(admin::group_picker());
         registry.add_persister(admin::persister());
         registry.add_settings(admin::settings_item());
-        registry.add_mail_template(mail::WELCOME, include_str!("../mail/welcome.htm"));
-        registry.add_mail_template(mail::ACTIVATE, include_str!("../mail/activate.htm"));
-        registry.add_mail_template(mail::INVITE, include_str!("../mail/invite.htm"));
-        registry.add_mail_template(mail::RESET, include_str!("../mail/reset.htm"));
-        registry.add_mail_template(mail::VERIFY, include_str!("../mail/verify.htm"));
-        registry.add_mail_template(mail::NEW_USER, include_str!("../mail/new_user.htm"));
+        registry.add_mail_template(mail::WELCOME, include_str!("../partials/mail/welcome.htm"));
+        registry.add_mail_template(
+            mail::ACTIVATE,
+            include_str!("../partials/mail/activate.htm"),
+        );
+        registry.add_mail_template(mail::INVITE, include_str!("../partials/mail/invite.htm"));
+        registry.add_mail_template(mail::RESET, include_str!("../partials/mail/reset.htm"));
+        registry.add_mail_template(mail::VERIFY, include_str!("../partials/mail/verify.htm"));
+        registry.add_mail_template(
+            mail::NEW_USER,
+            include_str!("../partials/mail/new_user.htm"),
+        );
     }
 
     async fn boot(&self, cx: &BootCx<'_>) -> CoreResult<()> {

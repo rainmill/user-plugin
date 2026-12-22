@@ -1,0 +1,7 @@
+code: rainmill.user
+name: User
+description: Front-end users with registration, activation, sign-in, password reset, bans, groups, guests and preferences.
+author: Rainmill
+icon: users
+homepage: https://github.com/rainmill/user-plugin
+license: MIT OR Apache-2.0

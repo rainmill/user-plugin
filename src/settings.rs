@@ -47,7 +47,7 @@ impl Default for UserSettings {
     }
 }
 
-/// The storage key, which `admin/settings.yaml` names as its `code`.
+/// The storage key, which `descriptors/settings/settings.yaml` names as its `code`.
 pub const CODE: &str = "rainmill.user.settings";
 
 impl SettingsModel for UserSettings {
