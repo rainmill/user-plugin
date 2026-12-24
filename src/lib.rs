@@ -72,10 +72,6 @@ impl Module for UserModule {
 
     fn register(&self, registry: &mut Registry) {
         use laterite_admin::AdminRegistry;
-        for permission in admin::permissions() {
-            registry.add_permission(permission);
-        }
-        registry.add_nav(admin::nav_section());
         registry.add_picker_source(admin::group_picker());
         registry.add_persister(admin::persister());
         registry.add_settings(admin::settings_item());

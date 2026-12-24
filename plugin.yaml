@@ -5,3 +5,20 @@ author: Rainmill
 icon: users
 homepage: https://github.com/rainmill/user-plugin
 license: MIT OR Apache-2.0
+permissions:
+  rainmill.user.manage:
+    label: Manage users
+    group: Users
+    roles: [admin]
+  rainmill.user.groups:
+    label: Manage user groups
+    group: Users
+    roles: [admin]
+  rainmill.user.settings:
+    label: Manage user settings
+    group: Users
+    roles: [admin]
+navigation:
+  rainmill.user:
+    label: Users
+    icon: users

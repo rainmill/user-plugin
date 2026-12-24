@@ -1,25 +1,20 @@
 //! The plugin's admin surface. The screens are data: `users.yaml`,
 //! `groups.yaml` and `settings/settings.yaml` under `descriptors/`, read at
-//! compile time and rendered by the framework's generic handlers. Rust holds
-//! what is behaviour: the permissions, the section, the group picker and the
-//! user form's write handler.
+//! compile time and rendered by the framework's generic handlers; the
+//! permissions and the section are declared in `plugin.yaml`. Rust holds what
+//! is behaviour: the group picker and the user form's write handler.
 
 mod persist;
 
 use std::sync::Arc;
 
-use laterite_admin::nav::NavItem;
 use laterite_admin::picker::{PickerSourceReg, TableSource};
 use laterite_admin::settings::SettingsItem;
-use laterite_admin::{Permission, ROLE_ADMIN};
-use laterite_core::t;
 
 pub(crate) use persist::persister;
 
 /// The permission gating the user screens.
 pub const MANAGE: &str = "rainmill.user.manage";
-/// The permission gating the group screens.
-pub const GROUPS: &str = "rainmill.user.groups";
 
 /// The group table, which the picker reads.
 pub(crate) const GROUP_ENTITY: &str = "rainmill_user_group";
@@ -27,25 +22,6 @@ pub(crate) const GROUP_ENTITY: &str = "rainmill_user_group";
 pub(crate) const USER_KEY: &str = "rainmill.user.user";
 /// The registry key of the group picker source (`source` in `users.yaml`).
 pub(crate) const GROUP_KEY: &str = "rainmill.user.group";
-/// The sidebar section both screens sit under (`under` in the files).
-pub(crate) const SECTION: &str = "rainmill.user";
-
-pub(crate) fn permissions() -> Vec<Permission> {
-    vec![
-        Permission::new(MANAGE, t!("Manage users"), t!("Users")).roles([ROLE_ADMIN]),
-        Permission::new(GROUPS, t!("Manage user groups"), t!("Users")).roles([ROLE_ADMIN]),
-        Permission::new(
-            crate::settings::PERMISSION,
-            t!("Manage user settings"),
-            t!("Users"),
-        )
-        .roles([ROLE_ADMIN]),
-    ]
-}
-
-pub(crate) fn nav_section() -> NavItem {
-    NavItem::section(SECTION, t!("Users")).icon("users")
-}
 
 /// Settings > Users, from `descriptors/settings/settings.yaml`.
 pub(crate) fn settings_item() -> SettingsItem {
