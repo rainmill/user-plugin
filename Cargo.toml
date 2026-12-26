@@ -15,7 +15,7 @@ laterite-core = "0.13"
 laterite-admin = "0.13"
 # Password hashing and the password policy: one implementation for operators and
 # for the application's users.
-laterite-auth = "0.13"
+laterite-auth = "0.13.2"
 # Text timestamps (the framework stores times as ISO strings).
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 serde = { version = "1", features = ["derive"] }

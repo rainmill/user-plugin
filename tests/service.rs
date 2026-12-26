@@ -397,3 +397,48 @@ async fn touch_seen_records_once_a_minute() {
     assert_eq!(second.last_seen_at, first.last_seen_at);
     assert_eq!(second.last_ip.as_deref(), Some("203.0.113.9"));
 }
+
+#[tokio::test]
+async fn a_user_is_a_principal_a_password_proves() {
+    use laterite_auth::principal::{Credential as Proof, PrincipalStore};
+    use laterite_auth::{AuthError, RequestContext};
+    use rainmill_user::principal::{UserStore, KIND};
+
+    let (db, _g) = db().await;
+    let users = service(&db, UserSettings::default());
+    let alice = users.register(alice()).await.unwrap().user;
+    let ctx = RequestContext::default();
+    let prove = |login: &'static str, password: &'static str| {
+        let db = db.clone();
+        let ctx = ctx.clone();
+        async move {
+            UserStore
+                .by_credential(&db, Proof::Password { login, password }, &ctx)
+                .await
+        }
+    };
+
+    let known = prove("alice@acme.test", "correct horse battery")
+        .await
+        .unwrap();
+    assert_eq!(
+        (known.reference.kind.as_ref(), known.reference.id),
+        (KIND, alice.id)
+    );
+    assert_eq!(known.name, "Alice Ash");
+    assert!(known.active);
+    // A wrong password and an unknown login are one answer.
+    for (login, password) in [("alice@acme.test", "wrong"), ("nobody@acme.test", "x")] {
+        assert!(matches!(
+            prove(login, password).await,
+            Err(AuthError::InvalidCredentials)
+        ));
+    }
+
+    let found = UserStore.find(&db, alice.id).await.unwrap().unwrap();
+    assert_eq!(found.name, "Alice Ash");
+    assert!(UserStore.has_credential(&db, alice.id).await.unwrap());
+    let by_mail = UserStore.by_email(&db, "alice@acme.test").await.unwrap();
+    assert_eq!(by_mail.map(|p| p.reference.id), Some(alice.id));
+    assert!(UserStore.find(&db, 9999).await.unwrap().is_none());
+}

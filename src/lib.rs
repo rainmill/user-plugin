@@ -16,6 +16,7 @@ mod admin;
 pub mod events;
 pub mod migrations;
 pub mod model;
+pub mod principal;
 mod schema;
 pub mod service;
 pub mod settings;
@@ -73,6 +74,8 @@ impl Module for UserModule {
     fn register(&self, registry: &mut Registry) {
         use laterite_admin::AdminRegistry;
         registry.add_picker_source(admin::group_picker());
+        // Users are principals: a guard, a token and a sign-in surface know them.
+        registry.add(principal::store_reg());
         registry.add_persister(admin::persister());
         registry.add_settings(admin::settings_item());
         registry.add_mail_template(mail::WELCOME, include_str!("../partials/mail/welcome.htm"));

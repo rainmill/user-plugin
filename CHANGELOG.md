@@ -16,6 +16,12 @@ bump is breaking and a patch is additive.
 - Requires Laterite 0.10.
 - The settings item is labelled User Settings.
 
+### Added
+
+- Users are principals of the kind `user`: `principal::UserStore`, registered with
+  the module, so guards, tokens and a sign-in surface know them. Requires Laterite 0.13.2.
+
+
 ## [0.1.0] - 2026-11-10
 
 ### Added
